@@ -1,0 +1,56 @@
+---
+title: 그리니 라이브러리 카탈로그
+description: 그리니(React Native + Expo) 앱 개발에 채택한 라이브러리 8종. 분류·Tier(MVP/Phase 2)·채택 사유를 요약.
+sidebar:
+  order: 1
+status: in-progress
+lastUpdated: 2026-05-16
+---
+
+import { Aside, LinkCard, CardGrid } from '@astrojs/starlight/components';
+
+그리니 앱(타임랩스/식물 사진 일기, React Native + Expo 기반)에서 채택한
+라이브러리 카탈로그입니다. **Tier**는 출시 단계 기준 — MVP는 1차 출시
+필수, Phase 2는 출시 후 고도화 시 도입.
+
+## 한눈에 보기
+
+| 분류 | 라이브러리 | Tier | 채택 사유 (요약) |
+|------|----------|------|-----------------|
+| 앱 프레임워크 | [React Native + Expo Dev Client](./expo-dev-client/) | MVP | iOS/Android 동시 지원, EAS Build 자동화, EAS Update OTA |
+| 카메라 (MVP) | [expo-camera](./expo-camera/) | MVP | Expo 표준, 학습 곡선 낮음, RN View 오버레이 합성 |
+| 카메라 (Phase 2) | [react-native-vision-camera v5](./vision-camera/) | Phase 2 | Frame Processor + Worklets/JSI 실시간 AI 추론 |
+| 온디바이스 추론 | [react-native-fast-tflite v3](./fast-tflite/) | Phase 2 | MIT, iOS CoreML+Metal / Android NNAPI+GPU 가속 |
+| 제스처 (수동 정렬) | [gesture-handler + reanimated](./gesture-handler-reanimated/) | MVP | 드래그/회전/핀치 정렬 표준 스택 |
+| 이미지 처리 | [expo-image-manipulator](./expo-image-manipulator/) | MVP | crop/resize/저장, 네이티브 모듈 추가 불필요 |
+| 상태 관리 | [TanStack Query + Zustand](./tanstack-query-zustand/) | MVP | 서버 상태(폴링) / UI 상태 분리 |
+| 푸시 알림 | [Expo Notifications](./expo-notifications/) | MVP | 영상 생성 완료 알림 |
+
+## 도입 의사결정 원칙
+
+<Aside type="note" title="우선순위">
+1. **Expo 표준 우선** — `expo-*` 패키지로 가능한 부분은 Expo로. EAS Build·Update 호환성 보장.
+2. **고성능 필요 시 vision-camera/fast-tflite** — 실시간 AI 추론은 JSI/Worklets 기반이 필수.
+3. **라이선스 점검 필수** — 상용 배포 가능 라이선스(MIT/Apache-2.0)만 채택.
+4. **iOS/Android 패리티** — 한쪽만 가능한 기능은 Phase 분리 또는 우회 설계.
+</Aside>
+
+## Phase별 도입 흐름
+
+<CardGrid>
+  <LinkCard
+    title="MVP (1차 출시)"
+    description="6종: expo-dev-client, expo-camera, gesture-handler+reanimated, expo-image-manipulator, TanStack Query+Zustand, Expo Notifications"
+    href="/react-native/libraries/expo-dev-client/"
+  />
+  <LinkCard
+    title="Phase 2 (고도화)"
+    description="2종: vision-camera v5, fast-tflite v3 — 실시간 AI 추론으로 자동 정렬·식물 감지 도입"
+    href="/react-native/libraries/vision-camera/"
+  />
+</CardGrid>
+
+## 다음 단계
+
+각 라이브러리 페이지의 "사용 예시" 섹션은 현재 비어 있습니다. 실제 프로젝트
+코드 일부 또는 미니 데모를 추가하면 채워집니다.

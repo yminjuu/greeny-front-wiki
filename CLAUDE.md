@@ -13,6 +13,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 | 날짜 | 변경 내용 | 대상 | 사유 |
 |------|----------|------|------|
 | 2026-05-16 | 초기 구성 (5 에이전트 + 6 스킬 + 1 오케스트레이터 + Astro Starlight 스캐폴드 + React Native 카테고리 placeholder + Vercel 배포) | 전체 | 그리니 프론트 위키 신규 하네스 구축 |
+| 2026-05-16 | 컨텐츠 1차 인입 (11 페이지) — `react-native/libraries/` 카탈로그 + 8 라이브러리 스텁, `react-native/image-processing/resolution-control`, `react-native/distribution/device-restrictions` | 컨텐츠 | 그리니 라이브러리 카탈로그 + 타임랩스 해상도 제어 리서치 + 앱 스토어 기기 제한 리서치. 빌드 PASS (15 페이지) |
 
 ---
 
