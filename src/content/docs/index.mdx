@@ -1,0 +1,33 @@
+---
+title: Greeny Front Wiki
+description: 단계적으로 쌓아가는 프론트엔드 지식 정원
+template: splash
+hero:
+  tagline: 단계적으로 쌓아가는 프론트엔드 지식 정원
+  actions:
+    - text: React Native 둘러보기
+      link: /react-native/overview/
+      icon: right-arrow
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## 어떻게 쓰나요
+
+<CardGrid>
+  <Card title="단계적 누적" icon="seti:notebook">
+    조사한 내용을 마크다운/URL/대화 어느 형식으로든 던지면 큐레이터가
+    구조화된 위키 엔트리로 정리합니다.
+  </Card>
+  <Card title="자동 사이드바" icon="list-format">
+    `src/content/docs/<카테고리>/`에 파일을 추가하면 사이드바에 자동
+    노출됩니다. 카테고리 자체도 컨텐츠에 따라 점진 확장됩니다.
+  </Card>
+  <Card title="출처가 살아있는 글" icon="open-book">
+    각 엔트리는 출처(`sources`), 마지막 업데이트, 상태(`status`)를
+    프론트매터로 함께 관리합니다.
+  </Card>
+  <Card title="배포는 Vercel" icon="rocket">
+    `main`에 푸시하면 Vercel이 자동 배포합니다. PR 프리뷰도 자동.
+  </Card>
+</CardGrid>
