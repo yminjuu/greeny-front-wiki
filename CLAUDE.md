@@ -14,6 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 |------|----------|------|------|
 | 2026-05-16 | 초기 구성 (5 에이전트 + 6 스킬 + 1 오케스트레이터 + Astro Starlight 스캐폴드 + React Native 카테고리 placeholder + Vercel 배포) | 전체 | 그리니 프론트 위키 신규 하네스 구축 |
 | 2026-05-16 | 컨텐츠 1차 인입 (11 페이지) — `react-native/libraries/` 카탈로그 + 8 라이브러리 스텁, `react-native/image-processing/resolution-control`, `react-native/distribution/device-restrictions` | 컨텐츠 | 그리니 라이브러리 카탈로그 + 타임랩스 해상도 제어 리서치 + 앱 스토어 기기 제한 리서치. 빌드 PASS (15 페이지) |
+| 2026-05-16 | i18n locale=root 패치 | `astro.config.mjs` | `defaultLocale: 'ko'` + `locales: { ko }` 조합이 컨텐츠를 `docs/ko/` 아래에서 찾아 사이드바 autogenerate가 비어버린 버그. 단일 비영어 로케일 표준 `root` 키로 교체 |
+| 2026-05-17 | "수동 크롭 + 자동 해상도 통일" 패턴 섹션 추가 | `react-native/image-processing/resolution-control.md` | gesture-handler로 사용자 시각화 + image-manipulator로 실제 크롭+resize를 한 호출로 결합하는 패턴. 화면 px ↔ 원본 px 환산 함정 포함 |
 
 ---
 

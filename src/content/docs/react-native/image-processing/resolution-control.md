@@ -155,6 +155,99 @@ const normalizeSquare = async (uri: string, target = 1080) => {
 - crop을 resize 앞에 두면 원본 해상도에서 작업 → 픽셀 손실 최소
 - JPEG 압축은 마지막에 한 번만 — 중간 단계 재압축 회피
 
+## 수동 크롭 + 자동 해상도 통일 (사용자에게 보여주는 패턴)
+
+`expo-image-manipulator`는 **백그라운드 네이티브 변환 엔진** — 호출하는
+순간 사용자에겐 아무것도 안 보인다. 사용자가 크롭 동작 자체를 인지하길
+원한다면(예: 인스타그램처럼 자르는 영역을 손가락으로 조정), 두 단계로
+역할을 나눠야 한다.
+
+### 역할 분담
+
+| 단계 | 도구 | 책임 |
+|------|------|------|
+| 1. 보여주기 | [gesture-handler + reanimated](../../libraries/gesture-handler-reanimated/) | 사진 + 크롭 박스 UI. 드래그/핀치/회전을 시각화. **실제 픽셀은 안 건드림** |
+| 2. 좌표 환산 | 일반 JS | 박스의 최종 `translateX/Y`, `scale` → 픽셀 좌표 (`originX/Y/width/height`) |
+| 3. 실제 크롭 + 해상도 통일 | [expo-image-manipulator](../../libraries/expo-image-manipulator/) | 환산된 좌표로 `crop` 후 같은 호출에 `resize` |
+
+핵심은 1단계는 "보이는 위치"만 갱신하고, 3단계에서 한 번의
+`manipulateAsync` 호출에 `crop` + `resize`를 함께 넣는다는 것. 사용자가
+고른 영역을 자르면서 동시에 1080×1080으로 통일된다.
+
+### 코드 예시
+
+```tsx
+import { Gesture, GestureDetector } from 'react-native-gesture-handler';
+import Animated, { useSharedValue, useAnimatedStyle } from 'react-native-reanimated';
+import * as ImageManipulator from 'expo-image-manipulator';
+
+type Props = {
+  photoUri: string;
+  displayedW: number;  // 화면에 보이는 크기
+  displayedH: number;
+  originalW: number;   // 원본 픽셀 크기
+  originalH: number;
+};
+
+export const CropEditor = ({ photoUri, displayedW, displayedH, originalW, originalH }: Props) => {
+  // 1. 제스처 — 화면 위치만 갱신 (픽셀은 안 건드림)
+  const tx = useSharedValue(0);
+  const ty = useSharedValue(0);
+
+  const pan = Gesture.Pan().onChange((e) => {
+    tx.value += e.changeX;
+    ty.value += e.changeY;
+  });
+
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateX: tx.value }, { translateY: ty.value }],
+  }));
+
+  // 2 + 3. 확인 → 좌표 환산 → manipulateAsync 한 번
+  const handleConfirm = async () => {
+    const scaleX = originalW / displayedW;
+    const scaleY = originalH / displayedH;
+    const cropOriginX = Math.round(-tx.value * scaleX);
+    const cropOriginY = Math.round(-ty.value * scaleY);
+    const cropSize = Math.min(originalW, originalH); // 정사각 가정
+
+    const result = await ImageManipulator.manipulateAsync(
+      photoUri,
+      [
+        { crop: { originX: cropOriginX, originY: cropOriginY,
+                  width: cropSize, height: cropSize } },  // 사용자 선택 영역
+        { resize: { width: 1080, height: 1080 } },        // 해상도 통일
+      ],
+      { compress: 0.9, format: ImageManipulator.SaveFormat.JPEG },
+    );
+    // result.uri 를 타임랩스 큐에 push
+  };
+
+  return (
+    <GestureDetector gesture={pan}>
+      <Animated.Image
+        source={{ uri: photoUri }}
+        style={[{ width: displayedW, height: displayedH }, style]}
+      />
+    </GestureDetector>
+  );
+};
+```
+
+### 자주 빠지는 함정: 화면 px ≠ 원본 px
+
+사용자가 화면에서 50px을 드래그했다고 원본 이미지에서도 50px이 아니다.
+원본이 4032×3024이고 화면 표시가 390×293이면 환산 비율
+(`scaleX = 4032/390 ≈ 10.3`)을 곱해야 정확하다. 비율을 무시하면
+"잘린 위치가 어긋남" 버그가 난다.
+
+### 언제 이 패턴을 쓰나
+
+- ✅ 사용자가 **무엇이 잘리는지 인지해야 할 때** (인스타 스타일)
+- ✅ 자동 정렬이 부정확한 케이스의 **수동 보정 단계**
+- ❌ 모든 사진을 백그라운드 자동 정규화로 처리할 때 → 위
+  [권장 파이프라인](#권장-파이프라인)의 center crop 사용
+
 ## iOS/Android 차이 매트릭스
 
 | 항목 | iOS | Android | 권장 처리 |
