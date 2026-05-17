@@ -9,9 +9,8 @@ export default defineConfig({
     starlight({
       title: 'Greeny Front Wiki',
       description: '단계적으로 쌓아가는 프론트엔드 지식 정원',
-      defaultLocale: 'ko',
       locales: {
-        ko: { label: '한국어', lang: 'ko' },
+        root: { label: '한국어', lang: 'ko' },
       },
       social: [
         {
